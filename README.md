@@ -23,6 +23,47 @@
 
 J’ai choisi de refaire l’interface en HTML, CSS et JavaScript afin de travailler avec des technologies abordées pendant mon bachelier.
 
+### Lancer l’interface en local
+
+Depuis la racine du dépôt, suis la section [Initialisation de MariaDB](#initialisation-de-mariadb)
+pour préparer la base et renseigner `API/.env`. Avec les dépendances Python de
+`requirements.txt` installées, démarre ensuite FastAPI et laisse ce terminal ouvert.
+
+```sh
+python3 -m uvicorn --app-dir API main:app --port 8000
+```
+
+#### Dans le navigateur
+
+Dans un deuxième terminal, depuis la racine du dépôt, lance le serveur de fichiers.
+
+```sh
+python3 -m http.server 5500 --bind 127.0.0.1
+```
+
+Ouvre [http://127.0.0.1:5500](http://127.0.0.1:5500). Garde le port `5500`,
+car FastAPI autorise cette adresse pour les requêtes du navigateur.
+L’interface utilise l’API à l’adresse `http://localhost:8000/` par défaut.
+
+#### Dans Electron
+
+Avec Node.js et npm installés, lance ces commandes depuis la racine du dépôt.
+
+```sh
+npm ci
+npm start
+```
+
+`npm start` ouvre la fenêtre Electron sur la page de connexion. Si la connexion
+ou l’inscription échoue avec une erreur CORS, utilise le mode navigateur ci-dessus.
+
+### Utiliser NexusChat
+
+1. Clique sur **Inscris-toi** pour créer un compte avec un pseudo, une adresse e-mail et un mot de passe. Si tu as déjà un compte, connecte-toi avec ton adresse e-mail.
+2. Dans le tableau de bord, clique sur **Ajouter un contact**, recherche le pseudo d’un autre compte et envoie-lui une demande.
+3. Depuis le compte destinataire, ouvre **Notifications** et accepte la demande.
+4. Sélectionne le contact dans la liste, écris ton message et clique sur **Envoyer**. Pour voir la réception en direct, garde le deuxième compte ouvert dans une fenêtre de navigation privée ou dans un autre profil de navigateur.
+
 ### HTML
 - index.html : page d’accueil et d’authentification.
 - pages/inscription.html : création d’un compte utilisateur.
