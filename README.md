@@ -97,45 +97,6 @@ MAIL ─── USERS ─── PSEUDO
                relie 2 users après acceptation
 
 
-
-
---------------------
-
-
-### Photos
-
-
-
-![Tableau de bord NexusChat](docs/screenshots/image.png)
-
-
-
----------------------
-
-
-![alt text](docs/screenshots/image-1.png)
-
-
-
----------------------------------
-
-
-
-
-![alt text](docs/screenshots/image-2.png)
-
-
---------------------------------------
-
-
-![alt text](docs/screenshots/image-3.png)
-
-
--------------------------------------
-
-
-![alt text](docs/screenshots/image-4.png)
-
 ---------------------------------
 ## Configuration du front
 
