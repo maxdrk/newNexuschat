@@ -1,5 +1,5 @@
 -- ddl Nexuschat (version corrigée)
-create database if not exists Nexuschat;
+create database if not exists Nexuschat character set utf8mb4 collate utf8mb4_unicode_ci;
 USE Nexuschat;
 
 -- Un mail appartient à un seul utilisateur (1,1)
@@ -21,6 +21,12 @@ create table if not exists users (
 create table if not exists pseudo (
     idUser int primary key,
     username varchar(25) not null unique,
+    foreign key (idUser) references users(idUser) on delete cascade
+);
+
+create table if not exists avatar (
+    idUser int primary key,
+    avatar longtext not null,
     foreign key (idUser) references users(idUser) on delete cascade
 );
 

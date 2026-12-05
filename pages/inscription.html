@@ -1,33 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription</title>
+    <title>Créer un compte · NexusChat</title>
     <link rel="icon" href="../assets/logo.png">
+    <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/login.css">
 </head>
-
-<body>
-    <H1>
-        Inscription
-    </H1>
-    <img src="../assets/logo.png" class="logo">
-    <form onsubmit="createUser(this); return false">
-        <label for="pseudo">Votre pseudo</label>
-        <input type="text" id="pseudo" placeholder="Votre pseudo">
-        <label for="mail">Email</label>
-        <input type="text" id="mail" placeholder="Votre email">
-        <label for="mdp">Mot de passe</label>
-        <input type="password" id="mdp" placeholder="Votre mot de passe">
-        <label for="" id="message"></label>
-        <button type="submit">S'inscrire</button>
-        <button type='button' onclick="window.location.href = '../index.html'" style="margin: 10px;">Déjà inscrit ?</button>
-    </form>
-
+<body class="auth-page">
+    <header class="auth-header">
+        <span class="auth-brand">Nexus<span>Chat</span></span>
+    </header>
+    <main class="auth-content">
+        <h1>Créer un compte</h1>
+        <form data-destination="loading.html" onsubmit="createUser(this); return false">
+            <label for="pseudo">Pseudo</label>
+            <input id="pseudo" name="pseudo" autocomplete="nickname" maxlength="25" required>
+            <label for="mail">Adresse e-mail</label>
+            <input id="mail" name="mail" type="email" autocomplete="email" required>
+            <label for="mdp">Mot de passe</label>
+            <input id="mdp" name="mdp" type="password" autocomplete="new-password" required>
+            <p id="message" role="status"></p>
+            <button type="submit">Créer mon compte</button>
+        </form>
+        <p class="auth-switch">Déjà un compte ? <a href="../index.html">Connecte-toi</a></p>
+    </main>
+    <script src="../js/env.js"></script>
+    <script src="../js/api.js"></script>
 </body>
-
-<script src="../js/api.js"></script>
-
 </html>

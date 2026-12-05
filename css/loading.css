@@ -1,60 +1,39 @@
-body {
-    background: var(--color-bg-page);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-}
-
 .loading-window {
-    width: 280px;
-    border: var(--border-primary);
-    background: var(--color-bg-white);
+    width: min(100% - 2.5rem, 24rem);
 }
 
-.loading-body {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    background: var(--color-bg-panel);
+.loading-window h1 {
+    font: 400 clamp(2.35rem, 7vw, 3.25rem)/1.08 Georgia, serif;
 }
 
-.loading-text {
-    font-size: var(--font-sm);
-    color: var(--color-primary);
-    font-family: var(--font-main);
+.loading-window p {
+    margin-top: .65rem;
+    color: var(--color-text-secondary);
 }
 
 .progress-bar {
-    width: 100%;
-    height: 16px;
-    border-top: 2px solid var(--border-dark);
-    border-left: 2px solid var(--border-dark);
-    border-right: 2px solid var(--border-light);
-    border-bottom: 2px solid var(--border-light);
-    background: var(--color-bg-white);
+    height: .3rem;
+    margin-top: 1.25rem;
+    overflow: hidden;
+    border-radius: .25rem;
+    background: var(--color-border);
 }
 
 .progress-fill {
     height: 100%;
-    width: 0%;
-    background: var(--color-primary-light);
-    transition: width 0.3s ease;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: loading var(--loading-duration, 2s) linear forwards;
 }
 
-.loading-window {
-    width: 320px;
-    border: var(--border-primary);
-    background: var(--color-bg-white);
+@keyframes loading {
+    to { transform: scaleX(1); }
 }
 
-.loading-body {
-    padding: 28px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    background: var(--color-bg-panel);
+@media (prefers-reduced-motion: reduce) {
+    .progress-fill {
+        animation: none;
+        transform: none;
+    }
 }

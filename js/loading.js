@@ -1,30 +1,14 @@
 function waitForData() {
-    const idUser = parseInt(localStorage.getItem('idUser'))
+    const idUser = Number(localStorage.getItem('idUser'))
 
-    if (!idUser && idUser !== 0) {
-        window.location.href = '../index.html'
+    if (!Number.isInteger(idUser) || idUser <= 0) {
+        window.location.replace('../index.html')
         return
     }
 
-    let progress = 0
-    const fill = document.getElementById('progressFill')
-    const text = document.getElementById('loadingText')
-
-    const interval = setInterval(() => {
-        progress += 15
-        fill.style.width = progress + '%'
-
-        if (progress === 45) text.innerHTML = 'Récupération du profil...'
-        if (progress === 75) text.innerHTML = 'Chargement des contacts...'
-
-        if (progress >= 100) {
-            clearInterval(interval)
-            text.innerHTML = 'Prêt !'
-            setTimeout(() => {
-                window.location.href = '../pages/dashboard.html'
-            }, 300)
-        }
-    }, 400)
-
-    InitPage()
+    const duration = 2000
+    document.querySelector('.progress-fill').style.setProperty('--loading-duration', `${duration}ms`)
+    setTimeout(() => window.location.replace('dashboard.html'), duration)
 }
+
+waitForData()

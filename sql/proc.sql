@@ -4,8 +4,7 @@ DELIMITER $$
 
 -- Création d'un utilisateur (mail + users + pseudo) en une seule transaction
 -- vpassword doit contenir un HASH (bcrypt, argon2...) calculé côté application
-DROP PROCEDURE IF EXISTS createUser$$
-CREATE PROCEDURE createUser(
+CREATE PROCEDURE IF NOT EXISTS createUser(
     IN vusername VARCHAR(25),
     IN vemail VARCHAR(254),
     IN vpassword VARCHAR(255)
@@ -36,8 +35,7 @@ BEGIN
     COMMIT;
 END$$
 
-DROP PROCEDURE IF EXISTS getUser$$
-CREATE PROCEDURE getUser(IN vIdUser INT)
+CREATE PROCEDURE IF NOT EXISTS getUser(IN vIdUser INT)
 BEGIN
     SELECT P.username, M.mail
     FROM pseudo P
@@ -47,10 +45,7 @@ BEGIN
 END$$
 
 -- Renvoie le hash stocké ; la comparaison du mot de passe se fait côté application
-DROP PROCEDURE IF EXISTS loginUser$$
-DELIMITER //
-
-CREATE PROCEDURE loginUser(
+CREATE PROCEDURE IF NOT EXISTS loginUser(
     IN vemail VARCHAR(254)
 )
 BEGIN
@@ -59,14 +54,11 @@ BEGIN
     JOIN mail M ON U.idMail = M.idMail
     JOIN pseudo P ON U.idUser = P.idUser
     WHERE M.mail = vemail;
-END //
-
-DELIMITER ;
+END$$
 
 -- Les on delete cascade suppriment pseudo, conversations, messages,
 -- contacts et demandes ; il ne reste que le mail à supprimer
-DROP PROCEDURE IF EXISTS deleteUser$$
-CREATE PROCEDURE deleteUser(IN vIdUser INT)
+CREATE PROCEDURE IF NOT EXISTS deleteUser(IN vIdUser INT)
 BEGIN
     DECLARE vIdMail INT;
 
@@ -88,8 +80,7 @@ BEGIN
     COMMIT;
 END$$
 
-DROP PROCEDURE IF EXISTS selectUser$$
-CREATE PROCEDURE selectUser(IN vUsername VARCHAR(25))
+CREATE PROCEDURE IF NOT EXISTS selectUser(IN vUsername VARCHAR(25))
 BEGIN
     SELECT U.idUser AS id, P.username AS pseudo
     FROM users U
@@ -97,8 +88,7 @@ BEGIN
     WHERE P.username = vUsername;
 END$$
 
-DROP PROCEDURE IF EXISTS getContacts$$
-CREATE PROCEDURE getContacts(IN inIdUser INT)
+CREATE PROCEDURE IF NOT EXISTS getContacts(IN inIdUser INT)
 BEGIN
     SELECT
         CASE WHEN C.idUser1 = inIdUser THEN P2.username
@@ -111,8 +101,7 @@ BEGIN
 END$$
 
 -- Le statut vaut 'pending' par défaut (défini dans la table)
-DROP PROCEDURE IF EXISTS createDemande$$
-CREATE PROCEDURE createDemande(IN vFromUser INT, IN vToUser INT)
+CREATE PROCEDURE IF NOT EXISTS createDemande(IN vFromUser INT, IN vToUser INT)
 BEGIN
     IF vFromUser = vToUser THEN
         SIGNAL SQLSTATE '45000'
@@ -124,8 +113,7 @@ BEGIN
 END$$
 
 -- Le message est rattaché à une conversation ; le destinataire se déduit d'elle
-DROP PROCEDURE IF EXISTS addContenu$$
-CREATE PROCEDURE addContenu(
+CREATE PROCEDURE IF NOT EXISTS addContenu(
     IN inConvId INT,
     IN inFromUser INT,
     IN inContenu TEXT
@@ -144,14 +132,11 @@ BEGIN
     VALUES (inConvId, inFromUser, inContenu);
 END$$
 
-DELIMITER ;
-DELIMITER //
-
-CREATE PROCEDURE getDemandes(IN inToUser INT)
+CREATE PROCEDURE IF NOT EXISTS getDemandes(IN inToUser INT)
 BEGIN
     SELECT *
     FROM demandes
     WHERE toUser = inToUser;
-END //
+END$$
 
 DELIMITER ;

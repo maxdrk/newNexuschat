@@ -2,7 +2,7 @@ function InitPage() {
     let idUser = parseInt(localStorage.getItem('idUser'))
 
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", `http://localhost:8000/users/getUser/`)
+    xhr.open("POST", apiUrl('users/getUser'))
     xhr.setRequestHeader('content-type', 'application/json')
 
     xhr.onload = function() {
@@ -13,10 +13,9 @@ function InitPage() {
             localStorage.setItem('userMail', result.mail)
             if (result.avatar) localStorage.setItem('avatar', result.avatar)
 
-            document.getElementById('username').innerHTML = result.username
-            document.getElementById('usermail').innerHTML = result.mail
+            document.getElementById('username').textContent = result.username
+            document.getElementById('usermail').textContent = result.mail
             setAvatar('myAvatar', result.username)
-            loadPseudo()
         }
     }
     xhr.send(JSON.stringify({ id: idUser }))
@@ -26,7 +25,7 @@ function InitPage() {
 function getContacts() {
     const idUser = parseInt(localStorage.getItem('idUser'))
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "http://localhost:8000/users/getContacts")
+    xhr.open("POST", apiUrl("users/getContacts"))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status === 200) {
@@ -42,7 +41,7 @@ function Login(form) {
     let vmdp = form.mdp.value
 
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', 'http://localhost:8000/users/login')
+    xhr.open('POST', apiUrl('users/login'))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
 
@@ -56,7 +55,7 @@ function Login(form) {
                 message.innerHTML = 'connexion réussie'
                 message.classList.remove('messagePasOk')
                 message.classList.add('messageOk')
-                setTimeout(() => { window.location.href = "pages/loading.html" }, 2000);
+                window.location.href = form.dataset.destination
 
 
             } else {
@@ -77,7 +76,7 @@ function createUser(form) {
     let vmdp = form.mdp.value
 
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', 'http://localhost:8000/users/createUser')
+    xhr.open('POST', apiUrl('users/createUser'))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status == 200) {
@@ -105,7 +104,7 @@ function createUser(form) {
 function selectUser(query = '') {
 
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "http://localhost:8000/users/selectUser")
+    xhr.open("POST", apiUrl("users/selectUser"))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status === 200) {
@@ -119,7 +118,7 @@ function selectUser(query = '') {
 function getDemandes(callback) {
     const idUser = parseInt(localStorage.getItem('idUser'))
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "http://localhost:8000/users/getDemandes")
+    xhr.open("POST", apiUrl("users/getDemandes"))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status === 200) {
@@ -132,7 +131,7 @@ function getDemandes(callback) {
 
 function createDemande(idTo, button) {
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "http://localhost:8000/users/createDemande")
+    xhr.open("POST", apiUrl("users/createDemande"))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status === 200) {
@@ -151,7 +150,7 @@ function createDemande(idTo, button) {
 
 function updateStatusDemande(idDemande, status, callback) {
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "http://localhost:8000/users/updateStatusDemande")
+    xhr.open("POST", apiUrl("users/updateStatusDemande"))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.onload = function() {
         if (xhr.status === 200 && callback) callback()

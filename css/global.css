@@ -1,142 +1,60 @@
 :root {
-    /* Couleurs principales (Thème classique Windows 98) */
-    --color-primary: #000080;
-    --color-primary-light: #1084d0;
-    --color-border: #dfdfdf;
-    --color-bg-page: url("../assets/winXP.webp");
-    --color-bg-window: #c0c0c0;
-    --color-bg-panel: #c0c0c0;
-    --color-bg-active: #a0a0a0;
-    --color-bg-hover: #d4d4d4;
-    --color-bg-white: #ffffff;
-    
-    /* Texte */
-    --color-text-primary: #000000;
-    --color-text-secondary: #333333;
-    --color-text-muted: #808080;
-    --color-text-dark: #000000;
-    --color-text-me: #000080;
-    
-    /* Statuts */
-    --color-online: #008000;
-    --color-away: #ffff00;
-    --color-busy: #ff0000;
-    --color-offline: #808080;
-    
-    /* Bordures Windows 98 style */
-    --border-light: #ffffff;
-    --border-dark: #808080;
-    --border-standard: 1px solid var(--border-dark);
-    --border-primary: 2px solid var(--color-primary);
-    
-    /* Polices */
-    --font-main: 'Tahoma', 'Trebuchet MS', Arial, sans-serif;
-    --font-vintage: 'Courier New', Courier, monospace;
-    
-    /* Tailles de police */
-    --font-xs: 10px;
-    --font-sm: 11px;
-    --font-md: 12px;
-    --font-base: 13px;
-    
-    /* Effets */
-    --shadow-win98: 2px 2px 0px rgba(0, 0, 0, 0.5);
-    --radius-sm: 0px;
+    --color-sidebar: #392820;
+    --color-primary-hover: #7d3216;
+    --color-primary: #9c411d;
+    --color-border: #dfcec0;
+    --color-bg-page: #f7f0e7;
+    --color-bg-window: #fffaf4;
+    --color-bg-panel: #f1e4d7;
+    --color-bg-active: #edd0b8;
+    --color-bg-hover: #f0dac8;
+    --color-bg-white: #fffaf4;
+    --color-text-primary: #32231e;
+    --color-text-secondary: #70594c;
+    --color-text-muted: #70594c;
+    --color-text-dark: #32231e;
+    --color-online: #287c58;
+    --color-away: #a76419;
+    --color-busy: #b42d44;
+    --color-offline: #867469;
+    --border-light: #dfcec0;
+    --border-dark: #bc9f8c;
+    --border-standard: 1px solid var(--color-border);
+    --font-main: system-ui, -apple-system, sans-serif;
+    --font-xs: .78rem;
+    --font-sm: .875rem;
+    --font-md: 1rem;
+    --shadow-win98: 0 .75rem 3rem #3a241814;
+    --radius-sm: .65rem;
 }
 
-/* ── Reset ── */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-main);
-}
-
-/* ── Body ── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-    background: var(--color-bg-page) center center / cover no-repeat;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-}
-
-/* ── Points de statut ── */
-.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.dot-online {
-    background: var(--color-online);
-}
-
-.dot-away {
-    background: var(--color-away);
-}
-
-.dot-busy {
-    background: var(--color-busy);
-}
-
-.dot-off {
-    background: var(--color-offline);
-}
-
-/* ── Boutons style Win98 ── */
-.btn-win98 {
-    padding: 6px 12px;
-    border-top: 2px solid var(--border-light);
-    border-left: 2px solid var(--border-light);
-    border-right: 2px solid var(--border-dark);
-    border-bottom: 2px solid var(--border-dark);
-    background: var(--color-bg-panel);
+    min-height: 100dvh;
+    background: var(--color-bg-page);
     color: var(--color-text-primary);
-    font-size: var(--font-sm);
-    font-family: var(--font-vintage);
-    cursor: pointer;
+    font-family: var(--font-main);
 }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid #a94b26; outline-offset: 3px; }
 
-.btn-win98:hover {
-    background: var(--color-bg-hover);
-}
+.dot { width: .5rem; height: .5rem; border-radius: 50%; flex-shrink: 0; }
+.dot-online { background: var(--color-online); }
+.dot-away { background: var(--color-away); }
+.dot-busy { background: var(--color-busy); }
+.dot-off { background: var(--color-offline); }
 
-.btn-win98:active {
-    border-top: 2px solid var(--border-dark);
-    border-left: 2px solid var(--border-dark);
-    border-right: 2px solid var(--border-light);
-    border-bottom: 2px solid var(--border-light);
-    background: var(--color-bg-active);
-}
-
-/* ── Input style Win98 ── */
-.input-win98 {
-    padding: 4px 6px;
-    border-top: 2px solid var(--border-dark);
-    border-left: 2px solid var(--border-dark);
-    border-right: 2px solid var(--border-light);
-    border-bottom: 2px solid var(--border-light);
+.btn-win98, .input-win98 {
+    padding: .5rem .7rem;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-sm);
     background: var(--color-bg-white);
     color: var(--color-text-dark);
-    font-size: var(--font-md);
-    font-family: var(--font-vintage);
+    font-size: var(--font-sm);
 }
-
-.input-win98:focus {
-    outline: 1px dotted var(--color-primary);
-}
-
-/* ── Messages ── */
-.messageOk {
-    font-size: var(--font-xs);
-    color: #008000; /* Vert pur façon Windows classique */
-    font-family: var(--font-vintage);
-}
-
-.messagePasOk {
-    font-size: var(--font-xs);
-    color: #ff0000; /* Rouge pur façon Windows classique */
-    font-family: var(--font-vintage);
-}
+.btn-win98 { cursor: pointer; }
+.btn-win98:hover { background: var(--color-bg-hover); }

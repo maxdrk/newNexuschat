@@ -1,10 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
-import pymysql
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
+from database import db
 
 router = APIRouter(prefix="/avatar", tags=["avatar"])
 
@@ -12,32 +8,11 @@ class AvatarData(BaseModel):
     idUser: int
     avatar: str
 
-def connexion(mode):
-    if mode == 'create':
-        user = os.getenv("DB_USER_WRITE")
-        password = os.getenv("DB_PASSWORD_WRITE")
-    elif mode == 'read':
-        user = os.getenv("DB_USER_READ")
-        password = os.getenv("DB_PASSWORD_READ")
-
-    return pymysql.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT", 3306)), 
-        database=os.getenv("DB_NAME"),
-        user=user,
-        password=password,
-        cursorclass=pymysql.cursors.DictCursor
-    )
-
-
-
-
-
 @router.post('/newAvatar')
 def new_avatar(data: AvatarData):
     conn = None
     try:
-        conn = connexion('create')
+        conn = db.connexion("write")
         with conn.cursor() as cursor:
             cursor.execute(
                 'INSERT INTO avatar (avatar, idUser) VALUES (%s, %s)',
@@ -56,7 +31,7 @@ def new_avatar(data: AvatarData):
 def get_avatar(idUser: int = Query(..., description="L'ID de l'utilisateur")):
     conn = None
     try:
-        conn = connexion('read')
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute(
                 'SELECT avatar FROM avatar WHERE idUser = %s',
@@ -81,7 +56,7 @@ def get_avatar(idUser: int = Query(..., description="L'ID de l'utilisateur")):
 def set_avatar(data: AvatarData):
     conn = None
     try:
-        conn = connexion('create')
+        conn = db.connexion("write")
         with conn.cursor() as cursor:
             cursor.execute(
                 'UPDATE avatar SET avatar = %s WHERE idUser = %s',

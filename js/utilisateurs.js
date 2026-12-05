@@ -1,40 +1,38 @@
 let searchTimeout = null
 
-function LoadContact() {
-    selectUser()
-}
-
 function renderContacts(contacts) {
     const container = document.getElementById('contactList')
     if (!container) return
 
-    if (!contacts || contacts.length === 0) {
-        container.innerHTML = `
-            <div class="group-title">Contacts (0)</div>
-            <div class="contact-item" style="font-size:11px;color:#888;padding:8px;">Aucun contact</div>
-        `
+    container.replaceChildren()
+    if (!contacts?.length) {
+        const empty = document.createElement('p')
+        empty.className = 'contact-empty'
+        empty.textContent = 'Aucun contact pour le moment.'
+        container.appendChild(empty)
         return
     }
 
-    const items = contacts.map(c => {
-        return `
-            <div class="contact-item" onclick="openConversation(${c.idContact}, '${c.contact}')" style="cursor:pointer;">
-                <span class="dot dot-off"></span>
-                <div class="c-avatar" style="overflow:hidden;"><img src="${getAvatar(c.contact)}" style="width:100%;height:100%;object-fit:cover;" alt="${c.contact}"></div>
-                <div class="c-info">
-                    <div class="c-name">${c.contact}</div>
-                    <div class="c-msg">Hors ligne</div>
-                </div>
-            </div>
-        `
-    }).join('')
+    for (const contact of contacts) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'contact-item'
+        button.dataset.contactId = contact.idContact
+        button.addEventListener('click', () => openConversation(contact.idContact, contact.contact))
 
-    container.innerHTML = `
-        <div class="group-title">
-            <i class="ti ti-chevron-down" style="font-size:12px;"></i> Contacts (${contacts.length})
-        </div>
-        ${items}
-    `
+        const avatar = document.createElement('span')
+        avatar.className = 'c-avatar'
+        const image = new Image()
+        image.src = getAvatar(contact.contact)
+        image.alt = ''
+        avatar.appendChild(image)
+
+        const name = document.createElement('span')
+        name.className = 'c-name'
+        name.textContent = contact.contact
+        button.append(avatar, name)
+        container.appendChild(button)
+    }
 }
 
 function searchDebounce(query) {
@@ -57,7 +55,7 @@ function loadForm() {
         <div class="search-contact-panel">
             <div class="search-contact-title">
                 <i class="ti ti-user-search"></i> Rechercher un utilisateur
-                <span class="search-close" onclick="loadForm()">✕</span>
+                <button type="button" class="icon-button search-close" aria-label="Fermer la recherche" onclick="loadForm()">✕</button>
             </div>
             <div class="search-contact-body">
                 <input
@@ -92,15 +90,11 @@ function renderSearchResults(users) {
             <div class="search-result-row">
                 <div class="c-avatar" style="overflow:hidden;"><img src="${getAvatar(u.pseudo)}" style="width:100%;height:100%;object-fit:cover;" alt="${u.pseudo}"></div>
                 <span class="search-result-name">${u.pseudo}</span>
-                <button class="btn-win98 btn-add" onclick="addContact(${u.id}, '${u.pseudo}', this)">
+                <button class="btn-win98 btn-add" onclick="createDemande(${u.id}, this)">
                     <i class="ti ti-user-plus"></i> Ajouter
                 </button>
             </div>
         `).join('')
-}
-
-function addContact(idUser, username, button) {
-    createDemande(idUser, button)
 }
 
 function loadNotifications() {
@@ -115,7 +109,7 @@ function loadNotifications() {
         <div class="search-contact-panel">
             <div class="search-contact-title">
                 <i class="ti ti-bell"></i> Notifications
-                <span class="search-close" onclick="loadNotifications()">✕</span>
+                <button type="button" class="icon-button search-close" aria-label="Fermer les notifications" onclick="loadNotifications()">✕</button>
             </div>
             <div id="notifList" class="search-results">
                 <div class="search-empty">Chargement...</div>

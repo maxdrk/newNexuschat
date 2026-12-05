@@ -1,94 +1,77 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusChat -- Messagerie</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/global.css">
+    <title>Messagerie · NexusChat</title>
     <link rel="icon" href="../assets/logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
 </head>
-
-<body onload="InitPage()">
-    <div class="msn-window">
-        <div class="win-titlebar">
-            <div class="win-titlebar-left">
-                <i class="ti ti-messages" aria-hidden="true"></i> Messenger
-            </div>
+<body class="dashboard" onload="InitPage()">
+    <aside class="contact-panel" aria-label="Contacts">
+        <div class="brand"><i class="ti ti-messages" aria-hidden="true"></i> NexusChat</div>
+        <div class="sidebar-heading">
+            <h1>Contacts</h1>
+            <button type="button" class="icon-button" aria-label="Ajouter un contact" title="Ajouter un contact" onclick="loadForm()"><i class="ti ti-user-plus" aria-hidden="true"></i></button>
+            <button type="button" class="icon-button" aria-label="Notifications" title="Notifications" onclick="loadNotifications()"><i class="ti ti-bell" aria-hidden="true"></i></button>
         </div>
-        <div class="msn-body">
-            <div class="contact-panel">
-                <div class="my-profile">
-                    <div class="profile-row">
-                        <div class="my-avatar" id="myAvatar"></div>
-                        <div>
-                            <div class="my-name" id="username"></div>
-                            <div class="my-mail" id="usermail" style="font-size:11px; color:#666;"></div>
-
-                            <div class="my-status" id="mystatus">
-                                <span class="dot dot-online"></span> En ligne
-                            </div>
-                        </div>
-                    </div>
-                    <div class="my-mood">"Developing something cool"</div>
-                </div>
-                <div class="status-bar">
-                    <i class="ti ti-user" style="font-size:13px;color:#003580;" aria-hidden="true"></i>
-                    <select id="statusSelect" onchange="changeStatus()">
-        <option>En ligne</option>
-        <option>Absent(e)</option>
-        <option>Occupé(e)</option>
-        <option>Hors ligne</option>
-    </select>
-                </div>
-                <div id="contactList"></div>
-                <div class="panel-footer">
-                    <i class="ti ti-user" aria-label="Profil" onclick="window.location.href = 'profile.html'"></i>
-                    <i class="ti ti-user-plus" aria-label="Ajouter un contact" onclick="loadForm()"></i>
-                    <i class="ti ti-settings" aria-label="Paramètres"></i>
-                    <i class="ti ti-bell" aria-label="Notifications" onclick="loadNotifications()"></i>
-                    <i class="ti ti-help" aria-label="Aide"></i>
-                    <i class="ti ti-logout" aria-label="Deconnexion" onclick="window.location.href = '../index.html'"></i>
-                </div>
-
-                <div id="selectUser" style="display:none;"></div>
-                <div id="notifications" style="display:none;"></div>
-            </div>
-            <div class="chat-area">
-                <div class="chat-partner-bar" id="partnerBar" style="display:none;">
-                    <div class="partner-avatar" id="partnerAvatar"></div>
-                    <div>
-                        <div class="partner-name" id="partnerName"></div>
-                        <div class="partner-status">
-                            <span class="dot dot-online" style="width:6px;height:6px;"></span> En ligne
-                        </div>
-                    </div>
-                </div>
-                <div class="welcome-screen" id="welcomeScreen">
-                    <i class="ti ti-messages" style="font-size:48px; color:var(--color-border);"></i>
-                    <div class="welcome-title">Bienvenue sur NexusChat</div>
-                    <div class="welcome-sub">Sélectionne un contact pour commencer à discuter</div>
-                </div>
-                <div class="messages-area" id="messages" style="display:none;"></div>
-                <div class="input-section">
-                    <textarea class="input-box" placeholder="Écrivez votre message ici..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
-                </div>
-
-            </div>
+        <div id="selectUser" style="display:none"></div>
+        <div id="notifications" style="display:none"></div>
+        <div id="contactList"></div>
+        <div class="my-profile">
+            <a class="profile-link" href="profile.html" aria-label="Mon profil">
+                <span class="my-avatar" id="myAvatar"></span>
+                <span class="profile-text">
+                    <strong id="username"></strong>
+                    <span id="usermail"></span>
+                </span>
+            </a>
+            <label class="sr-only" for="statusSelect">Mon statut</label>
+            <select id="statusSelect" onchange="changeStatus()">
+                <option>En ligne</option>
+                <option>Absent(e)</option>
+                <option>Occupé(e)</option>
+                <option>Hors ligne</option>
+            </select>
+            <span class="my-status sr-only" id="mystatus"></span>
+            <a class="icon-button signout" href="../index.html" aria-label="Retour à la connexion" title="Retour à la connexion"><i class="ti ti-logout" aria-hidden="true"></i></a>
         </div>
-        <div class="win-statusbar" id="footPseudo">
-            <span>Connecté en tant que : </span>
-            <!--<span>3 contacts en ligne</span>-->
-        </div>
-
-    </div>
+    </aside>
+    <main class="chat-area" aria-label="Messagerie">
+        <header class="chat-partner-bar" id="partnerBar" hidden>
+            <button type="button" class="icon-button back-button" onclick="showContactList()">← Contacts</button>
+            <span class="partner-avatar" id="partnerAvatar"></span>
+            <h2 id="partnerName"></h2>
+        </header>
+        <section class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-icon"><i class="ti ti-message-circle" aria-hidden="true"></i></div>
+            <h2>Tes conversations</h2>
+            <p>Sélectionne un contact pour commencer à discuter.</p>
+        </section>
+        <div class="messages-area" id="messages" role="log" aria-label="Messages" hidden></div>
+        <form class="input-section" id="composer" hidden>
+            <p id="chatStatus" role="status" hidden></p>
+            <section id="gifPicker" class="gif-picker" aria-label="Sélecteur de GIF" hidden>
+                <input id="gifSearch" type="search" aria-label="Rechercher un GIF" placeholder="Rechercher un GIF…" maxlength="50" autocomplete="off">
+                <p id="gifStatus" role="status"></p>
+                <div id="gifResults" class="gif-results" aria-label="Résultats GIPHY"></div>
+                <img class="gif-attribution" src="../assets/powered-by-giphy.png" alt="Powered by GIPHY">
+            </section>
+            <div class="composer-row">
+                <button id="gifButton" class="gif-button" type="button" aria-label="Choisir un GIF" aria-controls="gifPicker" aria-expanded="false" disabled>GIF</button>
+                <textarea class="input-box" aria-label="Message" placeholder="Écris un message…" rows="1" required></textarea>
+                <button class="send-button" type="submit" disabled>Envoyer <i class="ti ti-send" aria-hidden="true"></i></button>
+            </div>
+        </form>
+    </main>
+    <script src="../js/env.js"></script>
     <script src="../js/avatars.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/utilisateurs.js"></script>
     <script src="../js/chat.js"></script>
+    <script src="../js/giphy.js"></script>
     <script src="../js/profile.js"></script>
 </body>
-
 </html>

@@ -1,6 +1,5 @@
 function getAvatar(seed) {
-    let link = `https://api.dicebear.com/9.x/thumbs/svg?seed=${encodeURIComponent(seed)}`
-    return link
+    return avatarUrl(seed)
 }
 
 function setAvatar(elementId, seed) {
@@ -9,7 +8,6 @@ function setAvatar(elementId, seed) {
 
     const cached = localStorage.getItem('avatar')
     if (cached) {
-        console.log(cached)
         el.innerHTML = `<img src="${cached}" style="width:100%;height:100%;object-fit:cover;" alt="${seed}">`
         return
     }
@@ -31,13 +29,8 @@ function setAvatar(elementId, seed) {
 function saveAvatarToDB(base64) {
     const idUser = parseInt(localStorage.getItem('idUser'))
     if (!idUser) return
-    console.log(localStorage.getItem('avatar'))
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', 'http://localhost:8000/avatar/setAvatar')
+    xhr.open('PUT', apiUrl('avatar/setAvatar'))
     xhr.setRequestHeader('content-type', 'application/json')
     xhr.send(JSON.stringify({ idUser: idUser, avatar: base64 }))
-}
-
-function getAvatarUrl(seed) {
-    return getAvatar(seed)
 }

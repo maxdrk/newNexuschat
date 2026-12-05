@@ -1,4 +1,14 @@
 # Nouvelle version de NexusChat
+
+## Organisation du dépôt
+
+- `API/` contient FastAPI et son modèle de configuration `.env.example`.
+- `pages/`, `css/`, `js/` et `assets/` contiennent l’interface et ses ressources.
+- `modules/` contient le code Python partagé avec l’API.
+- `sql/` contient le schéma, les procédures et le script d’initialisation MariaDB.
+- `deploy/` contient les fichiers Docker, et `docs/screenshots/` les captures de ce README.
+- `experiments/` contient les essais de développement.
+
 ## Changements par rapport à la version précédente
 
 |élément| Ancienne version | Nouvelle version |
@@ -17,7 +27,7 @@ J’ai choisi de refaire l’interface en HTML, CSS et JavaScript afin de travai
 - index.html : page d’accueil et d’authentification.
 - pages/inscription.html : création d’un compte utilisateur.
 - pages/profile.html : affichage du profil.
-- pages/loading.html : écran de chargement pendant la récupération des données après l’authentification.
+- pages/loading.html : écran de transition vers la messagerie après l’authentification.
 - pages/dashboard.html : espace principal de l’application, qui regroupe les conversations, les contacts et les demandes.
 ###  CSS
 - css/global.css : styles et règles communs à l’application.
@@ -42,12 +52,11 @@ Les API sont construites en python en utilisant la bibliothèque FASTAPI, l'util
 ### arborescence 
 
 - API/
-    - .env.example (template des variables d'environnement)
     - avatar.py (API qui concerne les photos de profils)
-    - demandes.py (API concernant les requêtes de demande d'ajout entre utilisateurs)
+    - database.py (connexions MariaDB de lecture et d’écriture)
     - main.py (point central de l'API recuperant toutes les autres API)
     - users.py (API concernant toute les intercations utilisateurs)
-    - conversations.py (Gestion conversations socket,stockage,etc..)
+    - conversation.py (Gestion conversations socket,stockage,etc..)
 
 
 
@@ -97,14 +106,14 @@ MAIL ─── USERS ─── PSEUDO
 
 
 
-![dashbaord nexuschat](image.png)    
+![Tableau de bord NexusChat](docs/screenshots/image.png)
 
 
 
 ---------------------
 
 
-![alt text](image-1.png)
+![alt text](docs/screenshots/image-1.png)
 
 
 
@@ -113,18 +122,92 @@ MAIL ─── USERS ─── PSEUDO
 
 
 
-![alt text](image-2.png)
+![alt text](docs/screenshots/image-2.png)
 
 
 --------------------------------------
 
 
-![alt text](image-3.png)
+![alt text](docs/screenshots/image-3.png)
 
 
 -------------------------------------
 
 
-![alt text](image-4.png)
+![alt text](docs/screenshots/image-4.png)
 
 ---------------------------------
+## Configuration du front
+
+Modifie `js/env.js` pour changer l'adresse publique de l'API FastAPI
+(`apiBaseUrl`) ou du service d'avatars DiceBear (`avatarBaseUrl`).
+En local, Electron et le navigateur utilisent par défaut
+`http://localhost:8000/`. Une URL d'API en HTTPS donne automatiquement
+une connexion WebSocket en WSS. Tu peux aussi inclure un préfixe dans
+l'adresse (par exemple `https://chat.example.com/api/`).
+Renseigne `webSocketBaseUrl` si les WebSockets passent par une autre adresse.
+Le navigateur et Electron chargent directement `js/env.js`.
+
+Dans Docker Compose, le front servi sur le port 9000 utilise `/api/`.
+Apache transmet les requêtes HTTP et WebSocket au service `api`.
+L'image web fixe `apiBaseUrl` à `/api/` lors de sa construction.
+La configuration du front est publique. Garde les identifiants MariaDB et
+les autres secrets dans la configuration du serveur Python.
+
+### GIF GIPHY
+
+Crée une clé d’API sur le [tableau de bord GIPHY](https://developers.giphy.com/),
+puis ajoute `GIPHY_API_KEY=ta_cle` dans `API/.env`. Redémarre l’API pour charger
+la clé. Avec Docker Compose, recrée le conteneur API avec
+`docker compose -f deploy/docker-compose.yml up -d api`. Compose lit
+`API/.env` au démarrage du conteneur.
+
+Le bouton **GIF** affiche les tendances et permet de chercher puis d’envoyer
+un GIF. Les résultats utilisent le filtre G de GIPHY. Le client effectue
+les requêtes GIPHY directement, donc la clé est visible dans le navigateur.
+Chaque GIF est conservé dans l’historique sous forme d’URL GIPHY.
+
+## Initialisation de MariaDB
+
+### Importer la structure et les procédures en SQL
+
+Depuis la racine du dépôt, ouvre le client MariaDB avec un compte qui peut
+créer une base et des procédures. Remplace `root` si ton compte porte un autre nom.
+
+```sh
+mariadb -u root -p
+```
+
+Dans le client MariaDB, importe d’abord la structure, puis les procédures.
+
+```sql
+SOURCE sql/database.sql;
+SOURCE sql/proc.sql;
+SHOW TABLES FROM Nexuschat;
+SHOW PROCEDURE STATUS WHERE Db = 'Nexuschat';
+```
+
+Ces deux fichiers SQL s’utilisent directement, sans Python ni `API/.env`.
+
+### Initialiser aussi les comptes de l’API avec Python
+
+Démarre un serveur MariaDB, installe les dépendances Python de `requirements.txt`
+et renseigne `API/.env` avec les paramètres de connexion de l’API.
+Pour une première installation, copie `API/.env.example` vers `API/.env`.
+Avec Docker Compose, utilise `DB_HOST=db` et le port interne de MariaDB
+(`DB_PORT=3306`).
+
+Choisis un mot de passe pour chaque compte, puis lance depuis la racine du dépôt
+la commande suivante. Le script demande le mot de passe administrateur.
+Pour l’initialisation, les valeurs définies dans `API/.env` priment sur celles du terminal.
+
+```sh
+python3 sql/init_db.py
+```
+
+Utilise `--admin-user` si ton administrateur s’appelle autrement que `root`,
+`--socket` si tu te connectes en local via un socket Unix, et `--account-host`
+si l’API se connecte depuis un autre hôte. Pour une initialisation automatisée,
+fournis le mot de passe administrateur dans la variable `DB_ADMIN_PASSWORD` du
+processus. Le script conserve les tables, les procédures et les mots de passe
+des comptes déjà présents. Il applique les droits nécessaires à l’API.

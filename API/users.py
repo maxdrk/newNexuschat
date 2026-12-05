@@ -2,37 +2,15 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Literal
 import pymysql
-import os
 import sys
 from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv()
+from database import db
 
 modules_path = Path(__file__).resolve().parent.parent / "modules"
 sys.path.insert(0, str(modules_path))
-import hash
+from hash import Hash
 
 router = APIRouter(prefix="/users", tags=["users"])
-
-def connexion(mode):
-    if mode == 'create':
-        user = os.getenv("DB_USER_WRITE")
-        password = os.getenv("DB_PASSWORD_WRITE")
-    elif mode == 'read':
-        user = os.getenv("DB_USER_READ")
-        password = os.getenv("DB_PASSWORD_READ")
-    else:
-        print('mode non existant')    
-
-    return pymysql.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT")),
-        database=os.getenv("DB_NAME"),
-        user=user,
-        password=password,
-        cursorclass=pymysql.cursors.DictCursor
-    )
 
 class userId(BaseModel):
     id : int
@@ -60,9 +38,9 @@ class updateStatusDemande(BaseModel):
 @router.post('/createUser')
 def createUser(user: UserCreate):  
     try:
-        conn = connexion('create')
+        conn = db.connexion("write")
         with conn.cursor() as cursor:
-            passwordHash = hash.hash_password(user.password)
+            passwordHash = Hash.hash_password(user.password)
             cursor.callproc('createUser', [user.username, user.email, passwordHash])
             cursor.execute('SELECT U.idUser FROM users U JOIN mail M ON M.idMail = U.idMail WHERE M.mail = %s', [user.email])
             created = cursor.fetchone()
@@ -82,7 +60,7 @@ def createUser(user: UserCreate):
 @router.post('/getUser')
 def getUser(data: userId):
     try:
-        conn = connexion("read")
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute('CALL getUser(%s)', [data.id])
             result = cursor.fetchone()
@@ -92,16 +70,17 @@ def getUser(data: userId):
         raise HTTPException(status_code=400, detail="Aucune donnée trouvée")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-    
+
+
 @router.post('/login')
 def login(user : UserLogin):
     try:
-        conn = connexion("read")
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute('call loginUser(%s)', [user.email])
             result = cursor.fetchone()
         conn.close()
-        if not result or not hash.verify_password(result['passwordHash'], user.password):
+        if not result or not Hash.verify_password(result['passwordHash'], user.password):
             return False
         return {"success": True, "idUser": result['idUser']}
     except HTTPException:
@@ -116,7 +95,7 @@ def login(user : UserLogin):
 @router.post('/selectUser')
 def selectUser(user : selectUser):
     try:
-        conn = connexion("read")
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute('call selectUser(%s)', [user.nom])
             result = cursor.fetchall()
@@ -138,7 +117,7 @@ def selectUser(user : selectUser):
 @router.post('/createDemande')
 def createDemande(user : demande):
     try:
-        conn = connexion("create")
+        conn = db.connexion("write")
         with conn.cursor() as cursor:
             cursor.execute('call createDemande(%s,%s)', [user.idFrom, user.idTo])
         conn.commit()
@@ -154,7 +133,7 @@ def createDemande(user : demande):
 @router.post('/getDemandes')
 def getDemandes(user : userId):
     try:
-        conn = connexion("read")
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute('''
                 SELECT D.idDemande, D.fromUser AS idFrom, D.toUser AS idTo,
@@ -185,7 +164,7 @@ def getDemandes(user : userId):
 @router.post('/updateStatusDemande')
 def updateStatusDemande(user : updateStatusDemande):
     try:
-        conn = connexion("create")
+        conn = db.connexion("write")
         with conn.cursor() as cursor:
             cursor.execute('SELECT fromUser, toUser FROM demandes WHERE idDemande = %s', [user.idConv])
             demande = cursor.fetchone()
@@ -209,7 +188,7 @@ def updateStatusDemande(user : updateStatusDemande):
 @router.post('/getContacts')
 def getContacts(user: userId):
     try:
-        conn = connexion("read")
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
             cursor.execute('''
                 SELECT CASE WHEN C.idUser1 = %s THEN C.idUser2 ELSE C.idUser1 END AS idContact,

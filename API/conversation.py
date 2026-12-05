@@ -1,30 +1,9 @@
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 import pymysql
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
+from database import db
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
-
-
-def connexion(mode):
-    if mode == 'create':
-        user = os.getenv("DB_USER_WRITE")
-        password = os.getenv("DB_PASSWORD_WRITE")
-    elif mode == 'read':
-        user = os.getenv("DB_USER_READ")
-        password = os.getenv("DB_PASSWORD_READ")
-
-    return pymysql.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT")),
-        database=os.getenv("DB_NAME"),
-        user=user,
-        password=password,
-        cursorclass=pymysql.cursors.DictCursor
-    )
 
 
 class ConnectionManager:
@@ -57,6 +36,41 @@ def table_columns(cursor, table_name):
     return {row['Field'] for row in cursor.fetchall()}
 
 
+def conversation_user_columns(cursor):
+    columns = table_columns(cursor, 'conversations')
+    if {'idUser1', 'idUser2'} <= columns:
+        return 'idUser1', 'idUser2'
+    if {'fromUser', 'toUser'} <= columns:
+        return 'fromUser', 'toUser'
+    raise HTTPException(status_code=500, detail="Schéma de la table conversations non reconnu")
+
+
+def find_conversation(user1, user2):
+    with db.connexion("read") as conn, conn.cursor() as cursor:
+        columns = conversation_user_columns(cursor)
+        if columns == ('idUser1', 'idUser2'):
+            cursor.execute(
+                'SELECT convId FROM conversations WHERE idUser1 = %s AND idUser2 = %s',
+                [user1, user2]
+            )
+        else:
+            cursor.execute('''
+                SELECT convId FROM conversations
+                WHERE (fromUser = %s AND toUser = %s)
+                   OR (fromUser = %s AND toUser = %s)
+            ''', [user1, user2, user2, user1])
+        return cursor.fetchone(), columns
+
+
+def get_conversation_participants(cursor, conv_id):
+    first, second = conversation_user_columns(cursor)
+    cursor.execute(
+        f'SELECT {first} AS user1, {second} AS user2 FROM conversations WHERE convId = %s',
+        [conv_id]
+    )
+    return cursor.fetchone()
+
+
 class ConvCreate(BaseModel):
     idUser1: int
     idUser2: int
@@ -70,88 +84,38 @@ def create_conversation(data: ConvCreate):
         raise HTTPException(status_code=400, detail="Une conversation nécessite deux utilisateurs différents")
 
     user1, user2 = sorted((data.idUser1, data.idUser2))
-    read_conn = None
-    write_conn = None
     try:
-        read_conn = connexion('read')
-        with read_conn.cursor() as cursor:
-            conversation_columns = table_columns(cursor, 'conversations')
-            if {'idUser1', 'idUser2'} <= conversation_columns:
-                cursor.execute('''
-                    SELECT convId FROM conversations
-                    WHERE idUser1 = %s AND idUser2 = %s
-                ''', [user1, user2])
-            elif {'fromUser', 'toUser'} <= conversation_columns:
-                cursor.execute('''
-                    SELECT convId FROM conversations
-                    WHERE (fromUser = %s AND toUser = %s)
-                       OR (fromUser = %s AND toUser = %s)
-                ''', [user1, user2, user2, user1])
-            else:
-                raise HTTPException(status_code=500, detail="Schéma de la table conversations non reconnu")
-            legacy_conversations = 'fromUser' in conversation_columns
-            existing = cursor.fetchone()
-        read_conn.close()
-        read_conn = None
+        existing, (first, second) = find_conversation(user1, user2)
         if existing:
             return {"convId": existing['convId']}
 
-        write_conn = connexion('create')
-        with write_conn.cursor() as cursor:
-            if legacy_conversations:
-                cursor.execute(
-                    'INSERT INTO conversations (fromUser, toUser) VALUES (%s, %s)',
-                    [user1, user2]
-                )
-            else:
-                cursor.execute(
-                    'INSERT INTO conversations (idUser1, idUser2) VALUES (%s, %s)',
-                    [user1, user2]
-                )
-            write_conn.commit()
+        with db.connexion("write") as conn, conn.cursor() as cursor:
+            cursor.execute(
+                f'INSERT INTO conversations ({first}, {second}) VALUES (%s, %s)',
+                [user1, user2]
+            )
+            conn.commit()
             return {"convId": cursor.lastrowid}
     except pymysql.err.IntegrityError as e:
         if e.args and e.args[0] == 1062:
             # Une autre requête a pu créer la même paire entre le SELECT et l'INSERT.
-            retry_conn = connexion('read')
-            try:
-                with retry_conn.cursor() as cursor:
-                    conversation_columns = table_columns(cursor, 'conversations')
-                    if {'idUser1', 'idUser2'} <= conversation_columns:
-                        cursor.execute('SELECT convId FROM conversations WHERE idUser1 = %s AND idUser2 = %s', [user1, user2])
-                    else:
-                        cursor.execute('''
-                            SELECT convId FROM conversations
-                            WHERE (fromUser = %s AND toUser = %s)
-                               OR (fromUser = %s AND toUser = %s)
-                        ''', [user1, user2, user2, user1])
-                    existing = cursor.fetchone()
-                if existing:
-                    return {"convId": existing['convId']}
-            finally:
-                retry_conn.close()
+            existing, _ = find_conversation(user1, user2)
+            if existing:
+                return {"convId": existing['convId']}
         raise HTTPException(status_code=400, detail=f"Impossible de créer la conversation : {e}")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur lors de la création de la conversation : {e}")
-    finally:
-        if read_conn:
-            read_conn.close()
-        if write_conn:
-            write_conn.close()
 
 
 @router.get('/history/{conv_id}')
 def get_history(conv_id: int):
     conn = None
     try:
-        conn = connexion('read')
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
-            conversation_columns = table_columns(cursor, 'conversations')
-            if {'idUser1', 'idUser2'} <= conversation_columns:
-                cursor.execute('SELECT idUser1 AS user1, idUser2 AS user2 FROM conversations WHERE convId = %s', [conv_id])
-            else:
-                cursor.execute('SELECT fromUser AS user1, toUser AS user2 FROM conversations WHERE convId = %s', [conv_id])
-            conv = cursor.fetchone()
+            conv = get_conversation_participants(cursor, conv_id)
             if not conv:
                 raise HTTPException(status_code=404, detail="Conversation introuvable")
 
@@ -189,14 +153,9 @@ def get_history(conv_id: int):
 async def websocket_endpoint(websocket: WebSocket, conv_id: int, id_user: int, username: str):
     conn = None
     try:
-        conn = connexion('read')
+        conn = db.connexion("read")
         with conn.cursor() as cursor:
-            conversation_columns = table_columns(cursor, 'conversations')
-            if {'idUser1', 'idUser2'} <= conversation_columns:
-                cursor.execute('SELECT idUser1 AS user1, idUser2 AS user2 FROM conversations WHERE convId = %s', [conv_id])
-            else:
-                cursor.execute('SELECT fromUser AS user1, toUser AS user2 FROM conversations WHERE convId = %s', [conv_id])
-            conv = cursor.fetchone()
+            conv = get_conversation_participants(cursor, conv_id)
             message_columns = table_columns(cursor, 'message')
             legacy_messages = 'convId' not in message_columns
         conn.close()
@@ -209,7 +168,7 @@ async def websocket_endpoint(websocket: WebSocket, conv_id: int, id_user: int, u
         await manager.connect(conv_id, websocket)
         while True:
             data = await websocket.receive_json()
-            conn = connexion('create')
+            conn = db.connexion("write")
             with conn.cursor() as cursor:
                 if legacy_messages:
                     cursor.execute('INSERT INTO message (contenu, fromUser, toUser) VALUES (%s, %s, %s)', [data['contenu'], id_user, to_user])
