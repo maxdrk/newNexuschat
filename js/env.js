@@ -1,7 +1,6 @@
-// Configuration publique du front. N'y mets aucun mot de passe ni jeton.
 const frontendEnv = Object.freeze({
     apiBaseUrl: 'http://localhost:8000/',
-    webSocketBaseUrl: '', // Vide pour reprendre l'adresse de l'API en ws:// ou wss://.
+    webSocketBaseUrl: '',
     avatarBaseUrl: 'https://api.dicebear.com/9.x/thumbs/svg'
 })
 
